@@ -1,116 +1,359 @@
-# 牛角（oxhorn）
+# 牛角 Oxhorn
 
-> 原名「章序 Chapterly」，现更名 **牛角（oxhorn）**；应用图标是透明背景上的 Obsidian 紫渐变弯牛角。
+> 本地优先的文档「按章阅读 + 知识点标注 + 视频匹配」桌面应用。Tauri 2 + Rust + React/TypeScript + SQLite，数据全部落在你自己的电脑上，不联网也能读。
+>
+> 原名「章序 Chapterly」，现统一更名 **牛角（oxhorn）**；应用图标是透明背景上的 Obsidian 紫渐变弯牛角。
 
-用 Rust 开发的本地优先桌面软件：把提交的文档目录自动整理成章节树，为每个章节检索并归类 B 站 / YouTube 视频知识点，并支持跨文档的知识点标注与悬浮难懂点卡片。
+---
 
-## 文档
+## 目录
 
-- [docs/prd-chapterly.md](docs/prd-chapterly.md)：产品需求文档 v0.2（Markdown，便于编辑）
-- [docs/prd-chapterly.html](docs/prd-chapterly.html)：产品需求文档 v0.2（HTML 阅读版）
-- [BUGLIST.md](BUGLIST.md)：本轮全面测试发现的 BUG、修复记录与已知限制
+- [一、这是什么](#一这是什么)
+- [二、功能特性](#二功能特性)
+- [三、界面说明](#三界面说明)
+- [四、下载与启动](#四下载与启动)
+- [五、使用指南](#五使用指南)
+- [六、支持的文件格式](#六支持的文件格式)
+- [七、数据与隐私](#七数据与隐私)
+- [八、技术架构](#八技术架构)
+- [九、目录结构](#九目录结构)
+- [十、开发与构建](#十开发与构建)
+- [十一、测试与质量](#十一测试与质量)
+- [十二、已知限制与规划](#十二已知限制与规划)
+- [十三、常见问题](#十三常见问题)
 
-## 当前状态
+---
 
-M0 原型已可运行（Windows MVP 第一版）：
+## 一、这是什么
 
-- 文档导入与章节解析：文件夹 / 单文件 / 多文件，支持 MD、TXT、PDF、DOCX、EPUB、MOBI / AZW3、FB2
-- 章节管理：章节树、重命名、合并下一章、按段落拆分、删除、学习状态（未学 / 学习中 / 已掌握）
-- 知识点：本地规则自动识别 + 选中正文手动创建 / 关联已有知识点，正文高亮
-- 难懂点标注与悬浮卡片：悬浮 / 点击 / 键盘聚焦打开，Esc 关闭，标注挂在知识点上跨文档共享
-- 全文检索：标题与正文关键词，结果可定位到章节并定位到首次出现位置
-- 视频匹配：B 站搜索 Provider（WBI 签名）+ 手动粘贴链接兜底，候选视频排序、绑定 / 解绑 / 屏蔽
-- 本地存储：SQLite（rusqlite），默认在 `%APPDATA%\com.chapterly.app\chapterly.db`
+牛角（Oxhorn）是一款面向**学习中大量读资料**的人的桌面软件（Windows，单机、离线可用）。
 
-## 如何启动试用
+你手上通常是一堆 Markdown、TXT、PDF、Word、EPUB、MOBI、AZW3、FB2：教材、电子书、技术笔记、讲义。它们散落在各个文件夹里，习惯用不同软件打开，翻起来费劲、看完记不住、遇到不懂的地方下次还得重新理解一遍。
 
-> 本机已配置好：MinGW-w64 在 `C:\tools\mingw64`（已加入用户 PATH），Cargo 在 `C:\Users\Administrator\.cargo\bin`（已加入用户 PATH），Cargo 使用 rsproxy 镜像。构建产物目录为 `D:\desktop\oxhorn\src-tauri\target`。
+牛角做三件事：
 
-### 方式一：直接运行已构建好的独立可执行文件（推荐试用）
+1. **把文档整理成章节树**：选一个文件夹（或几个文件）导进来，自动识别每个文档的标题层级，左侧生成「文件夹 → 文件 → 章 → 节」的树。
+2. **在正文里高亮知识点，并把「难懂点」挂在知识点上**：这些说明跨文档共享——你在文档 A 里对「所有权」写的解释，读文档 B 遇到同一个词时，悬浮卡片里能直接看到。
+3. **给每个章节匹配讲解视频**：搜索 B 站候选视频或直接粘贴链接，把视频绑定到具体章节，下次翻到这一章就有对应视频入口。
 
-双击或运行：
+一句话：**它是给「电子书 + 笔记 + 技术文档」用的阅读与知识积累工作台。**
+
+## 二、功能特性
+
+### 1. 文档导入与解析
+
+- 导入方式：导入文件夹（递归）、导入单个 / 多个文件。
+- 支持格式：`.md` `.markdown` `.txt` `.pdf` `.docx` `.epub` `.mobi` `.azw3` `.fb2`。
+- 层级规则（文件夹导入）：
+  - 一级文件夹 → 一级章节（目录节点）
+  - 文件名 → 二级章节
+  - 文档内部标题 → 三级及更深章节
+- 重复路径自动跳过；某个文件损坏或无法解析时只把它记入错误列表，不影响其他文件。
+- 导入在后台线程执行，不卡界面。
+- TXT 自动识别 UTF-8 / GB18030；EPUB 按 spine 顺序解析 XHTML，无标题时回退到 NCX 目录；PDF 优先读书签，再回退到正文标题启发式；MOBI/AZW3 用 PalmDOC 解压后提取 HTML 文本；FB2 解析 XML 的 section/title/p。
+
+### 2. 章节管理
+
+- 左侧章节树：可展开/折叠、可拖拽调宽、可整栏收起。
+- 重命名章节、合并下一章、按段落位置拆分章节、删除章节 / 整个文档。
+- 学习状态：未学 / 学习中 / 已掌握，一键切换。
+- 目录节点（无正文的父章节）阅读区会给出提示，不会显示空白。
+
+### 3. 知识点与难懂点卡片
+
+- **自动识别**：导入时按本地规则从正文抽取候选知识点——反引号/加粗/引号里的词、内置术语表命中词、驼峰/缩写/符号词，以及中文语境下首字母大写的技术词。
+- **手动创建**：在正文选中文字（2–40 字）→ 条状工具出现 →「设为知识点」或「关联已有」。
+- **正文高亮**：所有知识点在正文里自动高亮；区分「仅识别（虚线下划线）」与「已有标注（实线/着色）」，已标记为已理解的会变淡。
+- **悬浮卡片**：鼠标悬浮（或点击 / 键盘聚焦）知识点，弹出卡片：
+  - 知识点名称、来源（自动 / 手动）、出现章节数
+  - 难懂点标注：解释（explain）/ 示例（example）/ 易错提示（pitfall），可新增、编辑、删除
+  - 标注范围：全局（所有文档可见）/ 仅本文档 / 仅本章
+  - 「标记为已理解」开关
+  - 关联章节列表：列出所有出现过该知识点的章节，点击可跳转
+- **跨文档共享**：知识点全局唯一（归一化名称 + 别名表），标注挂在知识点上，文档 A 写下的全局标注在文档 B 的卡片里立即可见。
+
+### 4. 全文检索
+
+- 阅读区顶部第一行的放大镜：点开浮动搜索框，输入时防抖搜索，下拉展示所有命中章节。
+- 同时匹配**章节标题**和**正文**，结果里标注「标题匹配 / 正文匹配」并高亮命中片段。
+- 点击结果跳转到章节并自动定位到首个命中位置；支持特殊字符（如 `100%`、`snake_case`）。
+- 左侧文档库面板还提供「本章知识点」检索列表，只列当前章节正文里的知识点，面板内可再过滤。
+
+### 5. 视频匹配
+
+- 为每个章节绑定视频：章节视频面板 ↔ 当前章节。
+- **搜索候选**：基于章节标题与知识点生成查询词，调用 B 站搜索 Provider（WBI 签名），返回带封面/作者/时长/播放量的候选列表，按相关度排序。
+- **手动链接兜底**：粘贴 B 站链接 / BV 号 / AV 号即可解析；通用链接按普通「链接」视频保存。
+- **绑定 / 解绑 / 屏蔽**候选视频；已绑定视频可点击打开。
+
+### 6. 三栏布局
+
+- 左：文档库章节树；中：阅读区；右：章节视频 / 本章知识点。
+- 三栏都可以拖动分隔条调整宽度，宽度和折叠状态本地记忆，窗口缩放时自动收敛到安全范围。
+- 左右两栏都能**完全收起**：
+  - 左栏标题右侧的面板图标（或 `Ctrl+B`），收起后左侧留下竖向折叠条；
+  - 右侧面板标签栏右上角的面板图标（或 `Ctrl+U`），收起后右侧留下「视频 · 知识点」竖向折叠条。
+- 无边框自绘标题栏：三栏从窗口最顶端开始，窗口右上角是最小化 / 最大化 / 关闭按钮；按住侧栏标题、面包屑或面板标签栏可以拖动窗口。
+
+### 7. 阅读体验
+
+- 正文最大宽度 1080px、字号 16px，头部两行化（面包屑 + 状态、标题 + 操作）。
+- 向下滚动超过 24px，头部自动收成一条细标题栏（只留章节名和两个工具图标），向上滚回即恢复，尽量把屏幕留给正文。
+- 长文档标题、长文档名会自动省略，不会挤坏布局。
+
+## 三、界面说明
+
+```
+┌──────────文件/目录标题栏──────────────┬── 阅读区 ──────────────┬─ 右侧面板 ───────┐
+│ [章] 文档库   18 篇 · 797 章      ⬚  │ 前言  …  🔍 ＋  未学/学习中/已掌握 │ 章节视频｜本章知识点  ⬚  ─ □ ✕ │
+│  ▾ PDF  某本书  41                   │ 前言                      │ ▎已绑定视频        │
+│    • 前言                            │ 某书名 · PDF              │ ▎搜索 B 站视频     │
+│    ▾ Part I                       │ 重命名 合并下一章 拆分 删除 │ ▎手动粘贴链接      │
+│       • Chapter 1 …                  │ ────────────────────────  │                   │
+│       • Chapter 2 …                  │  正文（知识点高亮）…        │                   │
+└──────────────────────────────────────┴─────────────────────────┴───────────────────┘
+```
+
+- **工具图标**：阅读区第一行里的 🔍（搜索）和 ＋（导入菜单）始终显示，不隐藏、不遮挡其他元素。
+- **折叠图标**：左右栏各自标题栏里的「面板」图标按钮，点击收起对应栏；收起后出现竖向折叠条，点它即可展开。
+- **窗口按钮**：最右上角 ─ ▢ ✕，40px 高、24px 宽，与面板标签栏等高对齐。
+
+### 快捷键
+
+| 操作 | 快捷键 |
+| --- | --- |
+| 收起 / 展开文档库 | `Ctrl + B` |
+| 收起 / 展开右侧面板 | `Ctrl + U` |
+| 打开 WebView2 开发者工具（调试用） | `F12` |
+| 关闭悬浮卡片 / 搜索下拉 | `Esc` |
+| 搜索结果首条跳转 | 在搜索框按 `Enter` |
+
+## 四、下载与启动
+
+### 方式一：直接运行（推荐）
 
 ```
 D:\desktop\oxhorn\Oxhorn.exe
 ```
 
-首次打开是空文档库。点击右上角「导入文件夹」，选择 `D:\desktop\oxhorn\samples` 即可看到示例章节树、自动高亮的知识点、难懂点悬浮卡片、全文检索、视频绑定等全部功能。
+同目录必须有：
 
-> 说明：项目根目录下的 `Oxhorn.exe` 是已内嵌前端资源的调试版单文件程序（约 360MB，程序名 oxhorn），同目录附带的 `WebView2Loader.dll` 与 `api-ms-win-core-winrt-error-l1-1-0.dll` 必须和 exe 放在一起（`release\` 目录保留了一份相同的副本）（Win10 19041 上 MinGW 链接产物缺少该 WinRT API 集转发 DLL，放在同目录即可运行）。
+- `WebView2Loader.dll`
+- `api-ms-win-core-winrt-error-l1-1-0.dll`
 
-### 方式二：开发模式启动
+这两个 DLL 在 `release\` 里也备了一份。Windows 10/11 需已装 WebView2 Runtime（Win11 自带，Win10 可到微软官网下载）。
+
+> 根目录的 `Oxhorn.exe` 是已内嵌前端资源的调试版单文件程序（约 360MB）。
+
+### 方式二：开发模式（改界面推荐用这个）
 
 ```powershell
 cd D:\desktop\oxhorn
-npm install                 # 首次需要
-npm run tauri dev           # 启动 Vite + 桌面窗口（首次编译依赖较慢）
+npm run tauri dev
 ```
 
-如果 `npm run tauri dev` 报缺少 `api-ms-win-core-winrt-error-l1-1-0.dll`，把 `release` 目录里的该 DLL 复制到 `D:\desktop\oxhorn\src-tauri\target\debug\` 即可。
+- 前端（`src/*.tsx`、`src/styles.css`）保存后热更新到已打开的窗口（HMR），不用重新 build、不用重启。
+- 只有改 Rust（`src-tauri/src/**`）时才触发增量重编。
+- 普通浏览器也可以打开 `http://localhost:1420` 调纯样式（Tauri API 在浏览器里不可用）。
 
-### 方式三：重新构建
+### 方式三：重新打包
 
 ```powershell
 cd D:\desktop\oxhorn
-npm run build                                        # 前端构建到 dist/
+npm run build                                   # 前端构建到 dist/
 cd src-tauri
-cargo clean -p chapterly                             # 确保重新嵌入最新的 dist 资源
-cargo build --features tauri/custom-protocol         # 独立可执行文件：D:\desktop\oxhorn\src-tauri\target\debug\chapterly.exe
-cargo test                                           # 运行单元测试（6）与集成测试（19）
+cargo build --features tauri/custom-protocol    # 产物：target\debug\oxhorn.exe
+cargo test                                      # 单元测试 + 集成测试
 ```
 
-把生成的 `oxhorn.exe` 复制为 `release\Oxhorn.exe`，并确保 `release\` 下有 `WebView2Loader.dll` 与 `api-ms-win-core-winrt-error-l1-1-0.dll` 即可。如需真正 release 优化体积，可加 `--release`（本次未在本机跑完 release 编译，因机器编译很慢且 D 盘空间紧张）。
+把 `target\debug\oxhorn.exe` 复制为根目录的 `Oxhorn.exe` 与 `release\Oxhorn.exe`，并保证同目录有上面两个 DLL 即可分发。如需 release 优化体积可加 `--release`（本机较慢，未跑完）。
 
-#### 高效调试（改界面不用重建 exe）
+## 五、使用指南
+
+### 1. 第一次使用
+
+1. 启动 `Oxhorn.exe`，欢迎页有「📁 导入文件夹」和「＋ 导入单个/多个文档」两个入口。
+2. 选 `D:\desktop\oxhorn\samples` 可以先体验：里面有 MD、TXT、DOCX、EPUB、FB2 示例。
+3. 导入完成后左侧出现文档树，点击任意章节即可阅读。
+
+### 2. 阅读与标注
+
+1. 选中正文中的术语（2–40 字），出现工具条 →「设为知识点」或「关联已有」。
+2. 点击/悬浮正文里的高亮词 → 打开知识点卡片。
+3. 卡片里点「＋ 添加难懂点标注」→ 选择类型（解释/示例/易错提示）、范围（全局/仅本文档/仅本章）→ 保存。
+4. 「标记为已理解」给该知识点打勾。
+5. 「关联章节」里的每一项都能跳去对应章节。
+
+### 3. 搜索、拆分、合并、状态
+
+- 🔍 搜索后点击结果跳到章节，自动用浏览器查找定位到关键词。
+- 章节操作在头部右侧：重命名 / 合并下一章 / 拆分 / 删除。
+  - 拆分：在弹窗里选择从第几段之后拆，下方可预览每段内容。
+- 学习状态在头部第一行右侧（未学 / 学习中 / 已掌握）。
+
+### 4. 绑定视频
+
+1. 右侧面板「章节视频」→ 输入关键词搜索，或直接粘贴 B 站链接 / BV 号点「解析」。
+2. 选择候选（或确认绑定）→ 「已绑定视频」列表出现该视频。
+3. 已绑定视频支持打开 / 解绑；候选可屏蔽。
+
+### 5. 离线导入工具
+
+仓库带了一个离线导入小程序（用于批量验证与快速灌数据）：
 
 ```powershell
-cd D:\desktop\oxhorn
-npm run tauri dev      # 启动 Vite 开发服务器 + 桌面窗口
+cd D:\desktop\oxhorn\src-tauri
+cargo build --example import_cli
+target\debug\examples\import_cli.exe <db_path> <文件或文件夹>...
 ```
 
-- 前端（`src/*.tsx`、`src/styles.css`）保存后立即热更新到打开的窗口（HMR），不需要 `npm run build`、不需要 `cargo build`、不需要复制 exe 或重启。
-- 窗口内按 `F12` 打开 WebView2 开发者工具（命令 `open_devtools`），可以在 Elements 面板里直接试样式、改属性、看盒模型；改好后回到源码改。
-- 只有改 Rust 端（`src-tauri/src/**`）才需要重新编译，`tauri dev` 会自动增量重编后端。
-- 纯样式调完、确认无误后再走一次「重新构建」把资源内嵌进 `Oxhorn.exe`。
+## 六、支持的文件格式
 
-## 数据位置
+| 格式 | 章节识别方式 | 备注 |
+| --- | --- | --- |
+| Markdown `.md` `.markdown` | 只认 ATX 标题（`#`、`##`…）；没有标题时回退到通用启发式 | 正文入库前去除 `**`、`` ` ``、代码围栏等标记；知识点抽取仍按原文 |
+| 纯文本 `.txt` | 第 X 章 / 第 X 节 / 数字编号 / Chapter 等启发式 | 自动识别 UTF-8 / GB18030 |
+| PDF `.pdf` | 优先读书签目录；无书签回退正文标题启发式 | 排版硬换行会按中英文规则合并为自然段；扫描版 PDF 无文字时会报错提示 |
+| Word `.docx` | 标题样式 / outlineLvl；回退启发式 | 段落文本，忽略样式与图片 |
+| EPUB `.epub` | 按 spine 顺序解析 XHTML，`h1`–`h6` 成章；无标题回退 NCX 目录 | 不保留图片与 CSS |
+| MOBI / AZW3 `.mobi` `.azw3` | PalmDOC 解压后提取 HTML 文本 | 加密 DRM 会提示不支持 |
+| FB2 `.fb2` | XML 的 section / title / p | — |
 
-- 默认数据库：`%APPDATA%\com.oxhorn.app\oxhorn.db`（首次启动会自动从旧版 `com.chapterly.app\chapterly.db` 复制一次）
-- 可用环境变量 `OXHORN_DATA_DIR`（兼容旧的 `CHAPTERLY_DATA_DIR`）指定其他数据目录（例如做演示或测试时）
-- 开发辅助：`cargo run --example import_cli -- <db_path> <文件或文件夹>` 可离线把文档导入指定数据库
+## 七、数据与隐私
 
-## 已实现功能
+- 所有数据都在本地 SQLite 里，默认位置：`%APPDATA%\com.oxhorn.app\oxhorn.db`。
+- 首次启动时，如果旧版「章序 Chapterly」目录（`%APPDATA%\com.chapterly.app\chapterly.db`）存在且新版库不存在，会自动复制一份过去。
+- 环境变量 `OXHORN_DATA_DIR`（兼容旧的 `CHAPTERLY_DATA_DIR`）可指定其它数据目录。
+- 只有「视频搜索 / 解析链接」会访问网络（B 站搜索、B 站视频信息）。阅读、知识点、标注、搜索全部离线。
+- 数据库表：`documents`、`chapters`、`knowledge_points`、`kp_aliases`、`knowledge_point_occurrences`、`annotations`、`videos`、`chapter_videos`、`notes`。
 
-| 模块 | 说明 |
+## 八、技术架构
+
+### 整体
+
+- **外壳**：Tauri 2（Rust）——无边框窗口、自定义标题栏、IPC 命令。
+- **后端**：Rust 库 `chapterly_lib`（历史命名，功能等同于 oxhorn core）：解析、导入、章节树、知识点抽取与标注、检索、视频 Provider、SQLite 访问。
+- **存储**：SQLite（`rusqlite`，bundled）。
+- **前端**：React 18 + TypeScript + Vite，无 UI 框架，样式手写 CSS 变量主题。
+- **WebView**：Windows WebView2。
+
+### 解析器（`src-tauri/src/parser`）
+
+| 模块 | 职责 |
 | --- | --- |
-| 文档导入 | 文件夹递归导入（一级文件夹 → 一级章节，文件名 → 二级章节，文档内标题 → 三级章节）；单文件 / 多文件导入；重复路径自动跳过 |
-| 格式支持 | Markdown（`#` 标题）、TXT（第 X 章 / 第 X 节 / 数字编号 / Chapter 等启发式）、PDF（书签优先，回退正文标题启发式）、DOCX（标题样式 / outlineLvl，回退启发式）、EPUB（按 spine 顺序解析 XHTML，h1-h6 成章，无标题时回退 NCX 目录）、MOBI / AZW3（PalmDOC 解压 + HTML 文本提取，加密 DRM 会提示不支持）、FB2（XML section / title / p）；TXT 支持 UTF-8 与 GB18030 |
-| 章节管理 | 左侧章节树、中间阅读视图、右侧视频 / 知识点面板；三栏可用分隔条拖拽调宽（宽度与折叠状态本地记忆）；窗口使用无边框自绘标题栏（`decorations: false`），三栏（文档库 / 阅读区 / 右侧面板）从窗口最顶端一直延伸到底部，标题栏拖拽区在侧栏标题、面包屑与面板标签栏上，右上角是自绘的最小化 / 最大化 / 关闭按钮，类似 Trae：活动栏图标 / 侧栏标题右侧 `«` / 面板标签栏右上角 `»` / `Ctrl+B`（目录）、`Ctrl+U`（右侧面板）都能一键完全收起，收起后仍留图标或竖向折叠条可随时展开；重命名、合并下一章、按段落拆分、删除、学习状态切换；阅读区头部两行化并在向下滚动时自动收成一条细标题栏，正文宽度上限 1080px |
-| 知识点 | 导入时按本地规则抽取（反引号 / 加粗 / 引号 / 术语表 / 英文技术词）；正文中所有知识点（含别名）自动高亮，区分“仅识别”和“已有标注” |
-| 标注与卡片 | 悬浮 / 点击 / Enter 打开卡片，移出延迟 200ms 关闭，Esc 关闭；卡片内新增、编辑、删除难懂点说明 / 示例 / 易错提示，可设全局 / 仅本文档 / 仅本章范围；标记已理解；显示关联章节与关联视频 |
-| 跨文档共享 | 知识点全局唯一（归一化名称 + 别名表），标注挂在知识点上，文档 A 添加的全局标注在文档 B 的同一知识点卡片中可见 |
-| 全文检索 | 顶部搜索框实时防抖搜索章节标题与正文，结果下拉展示并高亮匹配片段，点击跳转章节并定位 |
-| 视频搜索 | 可插拔 Provider 接口，已实现 B 站 Provider（WBI 签名搜索，按查询词计算相关度）；失败时提示改用手动粘贴链接 |
-| 视频绑定 | 解析 B 站链接 / BV 号 / AV 号（自动获取标题作者时长封面），获取不到时按 BV 号兜底保存；通用链接按普通链接保存；候选可绑定 / 屏蔽，已绑定可解绑 |
-| 本地存储 | SQLite（rusqlite bundled），表结构包含 documents / chapters / knowledge_points / kp_aliases / knowledge_point_occurrences / annotations / videos / chapter_videos / notes |
+| `mod.rs` | 扩展名分发、统一 `ParsedDoc / ParsedSection` 结构 |
+| `text.rs` | Markdown / TXT 的标题启发式、Markdown 清理与 ATX 拆分 |
+| `pdf.rs` | lopdf 读书签 + pdf-extract 抽文本 + `reflow` 断行合并 |
+| `docx.rs` | 解析 `word/document.xml` 的标题样式与段落 |
+| `epub.rs` | 解析 OPF/spine/NCX，抽取 XHTML 文本与标题 |
+| `mobi.rs` | PalmDOC 解压 + HTML 文本提取 |
+| `fb2.rs` | FB2 XML 解析 |
 
-## 尚未实现 / 后续计划
+### 后端模块（`src-tauri/src`）
 
-- 带 DRM 加密的 MOBI/AZW3 不支持；AZW3（KF8）为尽力提取文本；EPUB/AZW3 中的图片、样式不保留
-- PDF 复杂版式与扫描件 OCR（目前提取不到文本会报错，书签仅按标题文本匹配定位）
-- 学习笔记的时间戳记录 UI（`notes` 表已建好，界面未做）
-- 视频匹配打分仅使用简单的字面重合 + 播放量 + 时长，未使用本地反馈调权；YouTube Provider 未接入
-- 章节拖拽排序、章节标签、导出 Markdown/JSON、数据库备份
-- 真正的悬浮卡片 100ms 性能指标压测、1 万章节检索压测
-- 离线缓存候选视频的断网浏览（本地已保存的绑定视频可正常查看）
-- 安装包（NSIS）打包与绿色版分发
+| 文件 | 职责 |
+| --- | --- |
+| `lib.rs` | Tauri 入口、`AppState`（Mutex<Connection>）、命令注册、DB 路径解析与迁移 |
+| `db.rs` | 建表、索引、迁移 |
+| `models.rs` | 前后端共享的数据结构 |
+| `library.rs` | 导入、章节树、章节 CRUD、合并/拆分、章节详情与段落 |
+| `knowledge.rs` | 候选抽取规则、知识点归一化、出现记录、正文分段高亮、卡片聚合、标注 |
+| `search.rs` | 章节标题 + 正文检索、片段高亮 |
+| `videos.rs` | B 站 WBI 签名搜索、视频信息解析、候选取舍与绑定、通用链接 |
+| `commands.rs` | 对前端暴露的 `#[tauri::command]` |
 
-## 本机开发环境
+### 前端（`src/`）
 
-- Rust 1.100（GNU 工具链，位于 `C:\Users\Administrator\.cargo\bin`）
-- MinGW-w64（WinLibs GCC 16.2，位于 `C:\tools\mingw64`）
-- Node.js 22 / 24，npm 11
-- WebView2 Runtime 已安装
-- 包管理器：winget
-- 品牌：oxhorn（牛角），图标源文件 `assets/oxhorn-logo.png`，生成脚本在 `C:/temp/make_logo.py`
-- 代码托管：Gitee（账号 `xiamids`），不使用 GitHub
+| 文件 | 职责 |
+| --- | --- |
+| `App.tsx` | 三栏布局、拖拽调宽 / 折叠、搜索、模态框、通知、快捷键 |
+| `components/Reader.tsx` | 阅读区：章节头、滚动紧凑模式、知识点高亮、选中工具条 |
+| `components/KpCard.tsx` | 悬浮 / 固定知识点卡片：标注增删改、已理解、关联章节 |
+| `components/RightPanel.tsx` | 右侧面板：章节视频（搜索/绑定/解绑）、本章知识点 |
+| `components/ChapterTree.tsx` | 左侧文档树 |
+| `api.ts` | 所有 `invoke` 命令的 TS 封装与类型 |
+
+## 九、目录结构
+
+```
+oxhorn/
+├─ Oxhorn.exe                  可直接运行的成品（需同目录两个 DLL）
+├─ WebView2Loader.dll
+├─ api-ms-win-core-winrt-error-l1-1-0.dll
+├─ README.md                   本说明
+├─ BUGLIST.md                  一次全面测试的 BUG 与修复记录
+├─ assets/                     图标源文件（oxhorn-logo.png）
+├─ docs/                       产品需求文档（PRD）
+├─ samples/                    示例文档（MD / TXT / DOCX / EPUB / FB2）
+├─ scripts/make_logo.py        图标生成脚本
+├─ src/                        前端 React + TS
+├─ src-tauri/                  Rust 端（Tauri）
+│  ├─ src/…                    解析器与业务模块
+│  ├─ tests/core.rs            集成测试
+│  ├─ examples/import_cli.rs   离线导入工具
+│  └─ icons/                   应用图标
+└─ package.json / vite.config.ts / tsconfig.json
+```
+
+## 十、开发与构建
+
+环境要求（本机已验证）：
+
+- Rust 1.100（GNU 工具链，`C:\Users\Administrator\.cargo\bin`）
+- MinGW-w64 GCC 16.2（`C:\tools\mingw64`，需要加入 PATH）
+- Node.js 22/24，npm 11
+- WebView2 Runtime
+
+常用命令：
+
+```powershell
+npm run build                                  # tsc + vite 构建前端到 dist/
+npm run tauri dev                              # 开发窗口（HMR）
+cargo build --features tauri/custom-protocol   # 内嵌前端资源的单文件 exe
+cargo test                                     # 单元 + 集成测试
+cargo build --example import_cli               # 离线导入工具
+```
+
+DevTools：开发窗口按 `F12`（或调 `open_devtools` 命令）打开 WebView2 开发者工具。
+
+## 十一、测试与质量
+
+- `cargo test`：**6 个单元测试 + 20 个集成测试**，覆盖：
+  - 解析：Markdown / TXT / DOCX / EPUB / FB2 / 损坏 PDF 不 panic、Markdown 清理与列表不成章、PDF 断行合并、英文知识点不刷屏；
+  - 导入：目录层级、导入容错（坏 PDF 不中断整批）；
+  - 章节：重命名、合并（含末章报错）、按段拆分、状态切换；
+  - 知识点：跨文档共享、标注范围隔离、已理解开关、章节范围知识点列表；
+  - 检索：全文检索含特殊字符；
+  - 视频：B 站 BV 号解析兜底、通用链接绑定、重复绑定去重、屏蔽、解绑。
+- 一次针对真实电子书（15 个 EPUB / MOBI / AZW3 / PDF）的全面测试与修复记录见 [BUGLIST.md](BUGLIST.md)。
+
+## 十二、已知限制与规划
+
+尚未实现 / 已知限制：
+
+- 扫描版 PDF、纯图片 EPUB 无文字可提取（无 OCR），只能提示错误。
+- 个别 PDF 使用暂不支持的中文字体编码（如 `UniGB-UCS2-H`），解析会失败并提示。
+- 带 DRM 加密的 MOBI / AZW3 不支持；AZW3（KF8）为尽力提取文本。
+- EPUB / AZW3 中的图片与样式不保留。
+- 学习笔记的时间戳记录 UI（`notes` 表已建好，界面未做）。
+- 视频匹配打分仅使用字面重合 + 播放量 + 时长，未使用本地反馈调权；YouTube Provider 未接入。
+- 章节拖拽排序、章节标签、导出 Markdown/JSON、数据库备份。
+- 悬浮卡片 100ms 性能指标压测、1 万章节检索压测。
+- 安装包（NSIS）打包与绿色版分发（目前是调试版单文件 exe）。
+
+## 十三、常见问题
+
+**Q：双击 exe 没反应 / 静默退出？**
+A：确认 `Oxhorn.exe` 同目录有 `WebView2Loader.dll` 和 `api-ms-win-core-winrt-error-l1-1-0.dll`，并且系统装有 WebView2 Runtime。
+
+**Q：数据存在哪？换电脑怎么搬？**
+A：`%APPDATA%\com.oxhorn.app\oxhorn.db`，拷这个文件即可。也可以用 `OXHORN_DATA_DIR` 指定其他目录。
+
+**Q：扫描版 PDF 为什么导入失败？**
+A：那类 PDF 里没有文字层，只有图片，目前没有 OCR 能力；错误列表会显示「PDF 未能提取到文本（可能是扫描版 PDF）」。
+
+**Q：以前叫「章序 Chapterly」时导入的文档还在吗？**
+A：在。第一次启动牛角会自动把 `%APPDATA%\com.chapterly.app\chapterly.db` 复制成新版数据库。
+
+**Q：怎么改快捷键或深色主题？**
+A：当前版本只做了浅色主题；快捷键在 `src/App.tsx` 的键盘监听里，主题色在 `src/styles.css` 顶部的 CSS 变量里。
