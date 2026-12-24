@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+<description><title-info><book-title>电子书格式笔记</book-title></title-info></description>
+<body>
+<section><title><p>第一部分 常见电子书格式</p></title>
+<p>电子书常见格式包括 EPUB、MOBI、AZW3 与 FB2。其中 EPUB 是开放标准，MOBI 与 AZW3 是 Kindle 使用的格式。</p>
+<section><title><p>第一章 EPUB</p></title><p>EPUB 使用 ZIP 容器封装 XHTML，支持回流排版，是跨平台阅读的首选格式。</p></section>
+<section><title><p>第二章 MOBI 与 AZW3</p></title><p>MOBI 使用 PalmDOC 压缩的文本记录，AZW3 是其后续的 KF8 格式，同样基于 PDB 容器。</p></section>
+</section>
+<section><title><p>第二部分 FB2</p></title>
+<p>FB2 即 FictionBook，是一种基于 XML 的电子书格式，直接用 section 组织章节，结构清晰，适合程序解析。</p>
+</section>
+</body>
+</FictionBook>

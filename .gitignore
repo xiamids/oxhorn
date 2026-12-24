@@ -1,0 +1,11 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+release/
+*.log
+.DS_Store
+Thumbs.db
+Oxhorn.exe
+WebView2Loader.dll
+api-ms-win-core-winrt-error-l1-1-0.dll

@@ -1,0 +1,8 @@
+[target.x86_64-pc-windows-gnu]
+linker = "C:/tools/mingw64/bin/gcc.exe"
+ar = "C:/tools/mingw64/bin/ar.exe"
+
+[env]
+CC_x86_64_pc_windows_gnu = "C:/tools/mingw64/bin/gcc.exe"
+CXX_x86_64_pc_windows_gnu = "C:/tools/mingw64/bin/g++.exe"
+AR_x86_64_pc_windows_gnu = "C:/tools/mingw64/bin/ar.exe"

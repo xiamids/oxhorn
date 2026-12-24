@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>章序：按章节管理文档，为每个知识点匹配视频</title>
+  <style>
+    /* capy:page:start */
+/* Standalone page base stylesheet (inlined by scripts/inline.mjs).
+   Colors resolve from the viewer's theme variables first, then default light/dark tokens via light-dark(). */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: var(--capy-bg, light-dark(#ffffff, #09090a));
+  --panel: var(--capy-panel, light-dark(#f6f6f8, #121213));
+  --card: var(--capy-card, light-dark(#ffffff, #18181a));
+  --card-hover: var(--capy-card-hover, light-dark(#f4f4f6, #1f1f20));
+  --popover: var(--capy-popover, light-dark(#ffffff, #222223));
+  --secondary: var(--capy-secondary, light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08)));
+  --section: var(--capy-section, light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.04)));
+  --popover-hover: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.065));
+  --input: var(--capy-input, var(--card));
+  --button: var(--capy-button, light-dark(#ffffff, rgba(255, 255, 255, 0.07)));
+  --button-hover: var(--capy-button-hover, light-dark(#f4f4f6, rgba(255, 255, 255, 0.1)));
+  --fill-strong: light-dark(#e1e1e3, #353537);
+  --overlay: light-dark(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.65));
+
+  --text: var(--capy-text, light-dark(#18181b, #ebebec));
+  --muted-1: var(--capy-muted-foreground-1, light-dark(#626268, #a3a3a6));
+  --muted-2: var(--capy-muted-foreground-2, light-dark(#76767c, #8e8e93));
+  --muted-3: var(--capy-muted-foreground-3, light-dark(#a4a4a8, #5d5d60));
+  --icon-muted: var(--capy-icon-muted, light-dark(#8d8d91, #5f5f62));
+
+  --border-1: var(--capy-border-1, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09)));
+  --border-2: var(--capy-border-2, light-dark(rgba(0, 0, 0, 0.13), rgba(255, 255, 255, 0.14)));
+  --border-3: var(--capy-border-3, light-dark(rgba(0, 0, 0, 0.19), rgba(255, 255, 255, 0.2)));
+
+  --primary: var(--capy-primary, light-dark(#3b5de8, #456af6));
+  --primary-ink: var(--capy-primary-ink, light-dark(#3550d6, #7699fb));
+  --primary-text: var(--capy-primary-text, #ffffff);
+  --primary-soft: color-mix(in srgb, var(--primary) 10%, transparent);
+  --ring: var(--primary);
+  --destructive: var(--capy-destructive, light-dark(#c7332f, #e5534b));
+  --success: var(--capy-success, light-dark(#1f9d3a, #3fb950));
+  --warning: var(--capy-warning-fg, light-dark(#946900, #e8c547));
+  --warning-fg: var(--warning);
+  --destructive-soft: color-mix(in srgb, var(--destructive) 18%, transparent);
+  --info: var(--capy-info, light-dark(#0b7fe0, #4aa3f5));
+
+  --chart-1: var(--capy-chart-1, var(--primary));
+  --chart-2: var(--capy-chart-2, light-dark(#c9c9cf, #5a5a64));
+  --chart-grid: var(--border-1);
+
+  --sh-plate: 0 1px 2px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.3));
+  --sh-card:
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.07)),
+    0 1px 2px light-dark(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.3));
+  --sh-overlay:
+    0 0 0 0.5px var(--border-2), 0 8px 24px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.5));
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-card: 10px;
+  --radius-panel: 10px;
+
+  --font-sans:
+    Inter, "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+    sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 450;
+  font-feature-settings: "cv01", "cv05", "cv08", "ss03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 560;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: var(--primary-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+strong,
+b {
+  font-weight: 560;
+}
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+::selection {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--muted-1);
+}
+
+/* Charts drawn by chart.js; sit directly on the page canvas. */
+.chart {
+  padding: 8px 0 4px;
+}
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 18px;
+}
+.chart-head h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.chart-head p {
+  font-size: 13.5px;
+  color: var(--muted-2);
+}
+.chart .plot {
+  font-size: 12px;
+}
+.chart svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart .grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.chart .zero {
+  stroke: var(--border-2);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.chart .axis {
+  fill: var(--muted-2);
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-variant-numeric: tabular-nums;
+}
+.chart .legend {
+  fill: var(--muted-1);
+  font-family: var(--font-sans);
+  font-size: 1em;
+}
+.chart .bar {
+  fill: var(--chart-2);
+}
+.chart .bar.hot {
+  fill: var(--chart-1);
+}
+.chart .line {
+  fill: none;
+  stroke: var(--chart-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart .line.muted {
+  stroke: var(--chart-2);
+}
+.chart .area {
+  fill: color-mix(in srgb, var(--chart-1) 10%, transparent);
+}
+.chart .dot {
+  fill: var(--chart-1);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.chart .label {
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.chart .label.muted {
+  fill: light-dark(#525259, #c4c4ca);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Capy page stylesheet: documents, reports, dashboards, comparisons. Goes under style.css in the same <style>. */
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 56px 40px 96px;
+}
+.page.wide {
+  max-width: 1200px;
+}
+.prose,
+.doc-head,
+.page > p,
+.page > ul,
+.page > ol,
+section > p,
+section > ul,
+section > ol,
+section > h2,
+section > h3,
+section > .intro {
+  max-width: 680px;
+}
+
+.doc-head {
+  margin: 0 0 48px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border-1);
+}
+.doc-head:has(+ .contents),
+.doc-head:has(+ .stats),
+.doc-head:has(+ section > .stats:first-child) {
+  margin-bottom: 28px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.kicker {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--muted-1);
+}
+.title {
+  font-size: 38px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  max-width: 24ch;
+}
+.lede {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--muted-1);
+}
+.lede strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.byline {
+  margin-top: 18px;
+  font-size: 13.5px;
+  color: var(--muted-2);
+}
+
+section {
+  margin-top: 56px;
+  scroll-margin-top: 28px;
+}
+.doc-head + section,
+.contents + section {
+  margin-top: 0;
+}
+section > h2,
+.h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+section > h2 + *,
+.h2 + * {
+  margin-top: 14px;
+}
+.intro,
+section > .lede {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted-1);
+}
+h3 {
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  margin: 32px 0 0;
+  scroll-margin-top: 28px;
+}
+h3 + * {
+  margin-top: 8px;
+}
+section > p + p,
+.prose > p + p,
+section > :is(ul, ol, pre, blockquote) + p {
+  margin-top: 16px;
+}
+section ul,
+section ol,
+.prose ul,
+.prose ol {
+  margin: 16px 0 0;
+  padding-left: 1.3em;
+}
+section li + li,
+.prose li + li {
+  margin-top: 8px;
+}
+li::marker {
+  color: var(--muted-3);
+}
+section > * + .block,
+.block + * {
+  margin-top: 32px;
+}
+.block {
+  margin-top: 32px;
+}
+
+:not(pre) > code {
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  font-size: 0.86em;
+}
+pre {
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-1);
+  background: var(--panel);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+blockquote {
+  margin: 24px 0 0;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--border-2);
+  color: var(--muted-1);
+  font-size: 17px;
+}
+hr {
+  margin: 44px 0;
+  border: 0;
+  border-top: 1px solid var(--border-1);
+}
+
+.contents {
+  max-width: 680px;
+  margin: 0 0 48px;
+  padding: 4px 0;
+  border-top: 1px solid var(--border-1);
+  border-bottom: 1px solid var(--border-1);
+}
+.doc-head + .contents {
+  margin-top: 0;
+}
+.contents ol {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0;
+  columns: 2;
+  column-gap: 48px;
+  counter-reset: c;
+}
+.contents li {
+  break-inside: avoid;
+  counter-increment: c;
+}
+.contents a {
+  display: flex;
+  gap: 14px;
+  padding: 5px 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--muted-1);
+  text-decoration: none;
+}
+.contents a::before {
+  content: counter(c, decimal-leading-zero);
+  flex: none;
+  color: var(--muted-3);
+  font-variant-numeric: tabular-nums;
+}
+.contents a:hover {
+  color: var(--text);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 28px 44px;
+}
+.cols.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cols.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cols.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.col {
+  min-width: 0;
+}
+.col > h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.col > p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted-1);
+}
+.col > * + * {
+  margin-top: 6px;
+}
+
+.card {
+  padding: 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-1);
+  background: var(--panel);
+}
+.card > h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.card > p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted-1);
+}
+.card > * + * {
+  margin-top: 6px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+.cards.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.note {
+  max-width: 680px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted-1);
+}
+.note > strong:first-child {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-weight: 560;
+}
+.note[data-kind="warning"] > strong:first-child {
+  color: var(--warning);
+}
+.note[data-kind="danger"] > strong:first-child {
+  color: var(--destructive);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 24px 32px;
+  padding: 22px 0;
+  border-top: 1px solid var(--border-1);
+  border-bottom: 1px solid var(--border-1);
+}
+.stat {
+  min-width: 0;
+}
+.stat .label {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted-1);
+}
+.stat .value {
+  margin-top: 8px;
+  font-size: 36px;
+  line-height: 1.05;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.stat .value small,
+.stat .value .unit {
+  margin-left: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--muted-1);
+}
+.stat .delta {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.good,
+.up,
+.compare td.good,
+.compare td.up {
+  color: var(--success);
+}
+.bad,
+.down,
+.compare td.bad,
+.compare td.down {
+  color: var(--destructive);
+}
+
+.table {
+  overflow-x: auto;
+}
+.table.card {
+  padding: 8px 20px 4px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+}
+th {
+  padding: 12px 16px 10px 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-1);
+  border-bottom: 1px solid var(--border-2);
+  white-space: nowrap;
+}
+td {
+  padding: 13px 16px 13px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-1);
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+td .sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+td.lead {
+  font-weight: 500;
+}
+.caption,
+figcaption {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.compare th.pick,
+.compare td.pick {
+  color: var(--text);
+}
+.compare th.pick {
+  color: var(--primary-ink);
+}
+.compare td {
+  color: var(--muted-1);
+}
+.compare td.lead {
+  color: var(--text);
+}
+
+figure {
+  margin: 0;
+}
+.diagram {
+  padding: 8px 0;
+  overflow-x: auto;
+}
+.diagram .node {
+  fill: var(--panel);
+  stroke: var(--border-3);
+  stroke-width: 1;
+}
+.diagram .node.hot {
+  stroke: var(--primary);
+}
+.diagram .node.warn {
+  stroke: var(--warning);
+}
+.diagram .node.danger {
+  stroke: var(--destructive);
+}
+.diagram .edge {
+  fill: none;
+  stroke: var(--muted-3);
+  stroke-width: 1.25;
+}
+.diagram .edge.hot {
+  stroke: var(--primary);
+}
+.diagram .edge.warn {
+  stroke: var(--warning);
+}
+.diagram .edge.danger {
+  stroke: var(--destructive);
+}
+.diagram .arrow {
+  fill: var(--muted-3);
+}
+.diagram .arrow.hot {
+  fill: var(--primary);
+}
+.diagram .arrow.warn {
+  fill: var(--warning);
+}
+.diagram .arrow.danger {
+  fill: var(--destructive);
+}
+.diagram .t {
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+.diagram .s {
+  fill: var(--muted-1);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.shot img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border-1);
+}
+.shot-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.shot-zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+dialog.lightbox {
+  max-width: min(94vw, 1320px);
+  max-height: 92vh;
+  padding: 12px;
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--sh-overlay);
+}
+dialog.lightbox::backdrop {
+  background: var(--overlay);
+}
+dialog.lightbox img {
+  max-height: 82vh;
+  width: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+.on-dark {
+  display: none;
+}
+:root[data-theme="dark"] .on-light {
+  display: none;
+}
+:root[data-theme="dark"] .on-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .on-light {
+    display: none;
+  }
+  :root:not([data-theme]) .on-dark {
+    display: block;
+  }
+}
+
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border-1);
+  background: var(--section);
+}
+.tabs button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-1);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast),
+    background var(--duration-fast);
+}
+.tabs button:hover {
+  color: var(--text);
+}
+.tabs button[aria-selected="true"],
+.tabs button[aria-pressed="true"],
+.tabs button.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--sh-plate);
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-1);
+}
+.timeline li:last-child {
+  border-bottom: 1px solid var(--border-1);
+}
+.timeline .when {
+  font-size: 14px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.timeline .what {
+  font-weight: 560;
+}
+.timeline .detail {
+  grid-column: 2;
+  font-size: 15px;
+  color: var(--muted-1);
+}
+.timeline li[data-state="current"] .when {
+  color: var(--primary-ink);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--muted-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: 2px;
+}
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--badge-dot, var(--muted-3));
+}
+.badge[data-color="accent"] {
+  --badge-dot: var(--primary);
+}
+.badge[data-color="success"] {
+  --badge-dot: var(--success);
+}
+.badge[data-color="warning"] {
+  --badge-dot: var(--warning);
+}
+.badge[data-color="danger"] {
+  --badge-dot: var(--destructive);
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px var(--border-2),
+    0 1px 0 var(--border-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.footnotes {
+  max-width: 680px;
+  margin-top: 56px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+.page > footer {
+  max-width: 680px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-1);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+.footnotes ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.footnotes li + li {
+  margin-top: 6px;
+}
+sup {
+  line-height: 0;
+  font-size: 11px;
+}
+sup a {
+  text-decoration: none;
+  padding: 0 1px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 32px;
+}
+
+@media (max-width: 900px) {
+  .cols.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 40px 20px 80px;
+  }
+  .doc-head {
+    margin-bottom: 40px;
+  }
+  .title {
+    font-size: 32px;
+    letter-spacing: -0.03em;
+  }
+  .lede {
+    font-size: 17px;
+  }
+  section {
+    margin-top: 48px;
+  }
+  section > h2,
+  .h2 {
+    font-size: 22px;
+  }
+  .contents {
+    display: none;
+  }
+  .split,
+  .shot-pair,
+  .cols.two,
+  .cols.three,
+  .cols.four,
+  .cards.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+    padding: 18px 0;
+  }
+  .stat .value {
+    font-size: 28px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .table.card {
+    padding: 4px 16px;
+  }
+  .timeline li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timeline .detail {
+    grid-column: 1;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+  .stats,
+  .chart,
+  .diagram,
+  .note,
+  .card,
+  pre {
+    break-inside: avoid;
+  }
+  section > h2,
+  h3 {
+    break-after: avoid;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #555;
+  }
+  @page {
+    margin: 0.75in;
+  }
+}
+/* capy:page:end */
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="doc-head">
+      <p class="kicker">产品需求文档</p>
+      <h1 class="title">章序：按章节管理文档，为每个知识点匹配视频</h1>
+      <p class="lede">一款用 Rust 开发的本地优先桌面软件，把提交的文档目录自动整理成章节树，并为每个章节从 B 站、YouTube 等平台检索、归类相关视频知识点。首版聚焦<strong>个人学习与资料整理</strong>，目标在 8 周内交付可用的 Windows 桌面 MVP。</p>
+      <p class="byline">虾米匠，2026 年 12 月 24 日</p>
+    </header>
+
+    <nav class="contents" aria-label="目录">
+      <ol>
+        <li><a href="#problem">文档有目录，章节却藏在文件里</a></li>
+        <li><a href="#goals">产品目标与非目标</a></li>
+        <li><a href="#users">目标用户与核心场景</a></li>
+        <li><a href="#model">核心概念与信息架构</a></li>
+        <li><a href="#features">功能需求</a></li>
+        <li><a href="#annotation">知识点标注与悬浮卡片</a></li>
+        <li><a href="#nfr">非功能需求</a></li>
+        <li><a href="#tech">技术方案</a></li>
+        <li><a href="#data">数据模型</a></li>
+        <li><a href="#milestones">里程碑</a></li>
+        <li><a href="#acceptance">验收标准</a></li>
+        <li><a href="#risks">风险与合规</a></li>
+        <li><a href="#open">开放问题</a></li>
+      </ol>
+    </nav>
+
+    <section id="problem">
+      <h2>文档有目录，章节却藏在文件里</h2>
+      <p class="intro">用户把资料按文件夹交进来，但真正的章节结构藏在 PDF 书签、Word 标题样式或 Markdown 标题里。想找对应视频，只能复制关键词到视频平台反复搜索，看完也没有和原章节建立联系。</p>
+      <p>现有笔记和网盘工具能存文件，却不理解章节；视频平台能搜视频，却不知道用户正在学哪一章。两者之间缺少一层“章节 ↔ 知识点 ↔ 视频”的映射，这正是本产品要补上的位置。</p>
+    </section>
+
+    <section id="goals">
+      <h2>产品目标与非目标</h2>
+      <p class="intro">以下指标为首版目标值，需在 M1 结束后用真实文档集校准。</p>
+      <div class="stats block">
+        <div class="stat">
+          <div class="label">章节识别准确率</div>
+          <div class="value">≥ 90<small>%</small></div>
+          <div class="delta">人工抽检 100 个章节</div>
+        </div>
+        <div class="stat">
+          <div class="label">视频 Top3 相关率</div>
+          <div class="value">≥ 80<small>%</small></div>
+          <div class="delta">用户标记“相关”的比例</div>
+        </div>
+        <div class="stat">
+          <div class="label">悬浮卡片响应</div>
+          <div class="value">&lt; 100<small>ms</small></div>
+          <div class="delta">P95，含跨文档标注加载</div>
+        </div>
+        <div class="stat">
+          <div class="label">100 篇文档导入</div>
+          <div class="value">&lt; 60<small>s</small></div>
+          <div class="delta">含切章与建索引</div>
+        </div>
+      </div>
+      <p><strong>非目标（首版不做）：</strong>在线多人协作与评论、视频下载或转码、内容社区与推荐流、移动端 App、云端同步服务。文档与索引默认全部保存在本机。</p>
+    </section>
+
+    <section id="users">
+      <h2>目标用户与核心场景</h2>
+      <div class="cols three block">
+        <div class="col">
+          <h3>自学者</h3>
+          <p>手里有教材 PDF、课程讲义和一堆收藏视频。希望按章学习时，直接看到这一章对应的讲解视频和进度。</p>
+        </div>
+        <div class="col">
+          <h3>教师与培训师</h3>
+          <p>需要把课程大纲拆成章节，为每节挑选合适的公开视频作为补充材料，并导出成清单发给学员。</p>
+        </div>
+        <div class="col">
+          <h3>技术写作者与研究者</h3>
+          <p>维护多份长文档，需要按章节检索资料、记录时间戳笔记，并在写作时快速回看对应视频片段。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="model">
+      <h2>核心概念与信息架构</h2>
+      <p class="intro">产品围绕五层对象组织：文档库 → 文档 → 章节 → 知识点 → 视频。章节是管理主轴，知识点是搜索、标注与归类的桥梁，视频和难懂点标注都挂在知识点上，并可跨文档复用。</p>
+      <figure class="diagram block">
+        <svg viewBox="0 0 896 200" role="img" aria-label="从导入文档到学习笔记的处理流程">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path class="arrow" d="M0,1 L9,5 L0,9 Z"/>
+            </marker>
+          </defs>
+          <rect class="node" x="8" y="16" width="160" height="58" rx="6"/>
+          <text class="t" x="88" y="42" text-anchor="middle">导入文档</text>
+          <text class="s" x="88" y="59" text-anchor="middle">文件夹 / 单文件</text>
+          <path class="edge" d="M168,45 L188,45" marker-end="url(#arr)"/>
+          <rect class="node" x="192" y="16" width="160" height="58" rx="6"/>
+          <text class="t" x="272" y="42" text-anchor="middle">解析目录与切章</text>
+          <text class="s" x="272" y="59" text-anchor="middle">书签 / 标题 / 回退</text>
+          <path class="edge" d="M352,45 L372,45" marker-end="url(#arr)"/>
+          <rect class="node" x="376" y="16" width="160" height="58" rx="6"/>
+          <text class="t" x="456" y="42" text-anchor="middle">章节树</text>
+          <text class="s" x="456" y="59" text-anchor="middle">最多三级</text>
+          <path class="edge" d="M536,45 L556,45" marker-end="url(#arr)"/>
+          <rect class="node" x="560" y="16" width="160" height="58" rx="6"/>
+          <text class="t" x="640" y="42" text-anchor="middle">抽取知识点</text>
+          <text class="s" x="640" y="59" text-anchor="middle">关键词 / 短语</text>
+          <path class="edge" d="M720,45 L740,45" marker-end="url(#arr)"/>
+          <rect class="node hot" x="744" y="16" width="144" height="58" rx="6"/>
+          <text class="t" x="816" y="42" text-anchor="middle">搜索视频</text>
+          <text class="s" x="816" y="59" text-anchor="middle">B 站 / YouTube</text>
+          <path class="edge" d="M816,74 L816,126" marker-end="url(#arr)"/>
+          <rect class="node" x="744" y="130" width="144" height="58" rx="6"/>
+          <text class="t" x="816" y="156" text-anchor="middle">匹配打分</text>
+          <text class="s" x="816" y="173" text-anchor="middle">Top 5 候选</text>
+          <path class="edge" d="M744,159 L724,159" marker-end="url(#arr)"/>
+          <rect class="node" x="560" y="130" width="160" height="58" rx="6"/>
+          <text class="t" x="640" y="156" text-anchor="middle">归类到章节</text>
+          <text class="s" x="640" y="173" text-anchor="middle">绑定 / 屏蔽</text>
+          <path class="edge" d="M560,159 L540,159" marker-end="url(#arr)"/>
+          <rect class="node" x="376" y="130" width="160" height="58" rx="6"/>
+          <text class="t" x="456" y="156" text-anchor="middle">学习与笔记</text>
+          <text class="s" x="456" y="173" text-anchor="middle">进度 / 标注 / 悬浮卡片</text>
+        </svg>
+      </figure>
+      <p><strong>目录映射规则：</strong>导入文件夹时，一级文件夹映射为一级章节，文件名映射为二级章节，文档内标题映射为三级章节；单文件导入时，文档内目录直接作为章节树。若文档没有可用目录，依次回退到 PDF 书签、Word/Markdown 标题样式、字号与加粗启发式规则，最后由可选的 LLM 切分。</p>
+    </section>
+
+    <section id="features">
+      <h2>功能需求</h2>
+      <p class="intro">优先级定义：P0 为 MVP 必须交付，P1 为首版尽量交付，P2 为后续版本。</p>
+      <div class="table block">
+        <table>
+          <thead>
+            <tr><th>模块</th><th>需求</th><th>优先级</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="lead">F1 文档导入</td><td>文件夹批量导入与单文件导入</td><td><span class="badge" data-color="accent">P0</span></td><td>支持 PDF、DOCX、MD、TXT、EPUB；保留原始路径与修改时间</td></tr>
+            <tr><td class="lead">F2 章节解析</td><td>自动生成章节树</td><td><span class="badge" data-color="accent">P0</span></td><td>目录/书签/标题样式/启发式/LLM 五级回退，可手动修正</td></tr>
+            <tr><td class="lead">F3 章节管理</td><td>树形浏览、拖拽排序、合并与拆分</td><td><span class="badge" data-color="accent">P0</span></td><td>章节可重命名、加标签、设置学习状态</td></tr>
+            <tr><td class="lead">F4 全文检索</td><td>标题与正文检索</td><td><span class="badge" data-color="accent">P0</span></td><td>中文分词，结果高亮并定位到章节</td></tr>
+            <tr><td class="lead">F5 知识点抽取</td><td>抽取关键词并跨文档归一</td><td><span class="badge" data-color="accent">P0</span></td><td>本地规则默认开启，LLM 抽取为可选项；同名知识点合并</td></tr>
+            <tr><td class="lead">F6 视频搜索</td><td>多平台 Provider 检索</td><td><span class="badge" data-color="accent">P0</span></td><td>B 站与 YouTube 首批接入，结果本地缓存</td></tr>
+            <tr><td class="lead">F7 匹配打分</td><td>候选视频相关性排序</td><td><span class="badge" data-color="accent">P0</span></td><td>标题、简介、标签、时长、播放量加权，展示 Top 5</td></tr>
+            <tr><td class="lead">F8 视频归类</td><td>绑定、解绑、屏蔽与标签</td><td><span class="badge" data-color="accent">P0</span></td><td>一个视频可挂多个知识点，支持自定义标签体系</td></tr>
+            <tr><td class="lead">F9 学习笔记</td><td>时间戳笔记与学习进度</td><td><span class="badge">P1</span></td><td>点击时间戳跳转到视频对应位置</td></tr>
+            <tr><td class="lead">F10 导出备份</td><td>导出 Markdown/JSON 与数据库备份</td><td><span class="badge">P1</span></td><td>导出章节与视频清单，便于分享或迁移</td></tr>
+            <tr><td class="lead">F11 复习提醒</td><td>待学队列与间隔复习</td><td><span class="badge">P2</span></td><td>按章节学习状态生成每日队列</td></tr>
+            <tr><td class="lead">F12 知识点标注</td><td>难懂点标注与悬浮卡片</td><td><span class="badge" data-color="accent">P0</span></td><td>正文高亮知识点，悬浮或键盘聚焦打开卡片，跨文档共享</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>文档导入与章节解析</h3>
+      <p>导入时先复制或登记文件路径，再在后台线程解析。解析结果写入章节表，并保留原文页码或字符偏移，保证点击章节能回到原文位置。解析失败的文档进入“待处理”列表，允许用户手动指定目录页或直接编辑章节树。</p>
+
+      <h3>视频搜索与匹配</h3>
+      <p>每个章节先由知识点抽取生成 1 到 3 条查询词，再并发请求已启用的视频 Provider。候选视频按以下维度打分并取 Top 5：标题与查询词的语义/字面重合度（40%）、简介与标签重合度（25%）、时长与章节篇幅匹配度（15%）、播放量与互动量（10%）、平台与语言偏好（10%）。用户手动绑定或屏蔽的行为会作为本地反馈，调整后续排序权重。</p>
+
+      <h3>视频知识库与学习</h3>
+      <p>视频以“平台 + 视频 ID”唯一标识，只保存标题、UP 主、时长、封面地址、链接和匹配分，不下载视频文件。章节页右侧展示已绑定的视频列表，支持按知识点、标签、平台筛选；视频详情内可记录带时间戳的笔记，并回写章节的学习进度。</p>
+    </section>
+
+    <section id="annotation">
+      <h2>知识点标注与悬浮卡片</h2>
+      <p class="intro">同一个知识点会出现在不同文档里。标注挂在知识点而不是单个文件上，因此在任意文档中悬浮该知识点，都能看到同一份难懂点解释、关联章节与视频。</p>
+      <h3>标注与展示</h3>
+      <ul>
+        <li>阅读视图自动识别并高亮已收录的知识点，高亮样式可区分“已有标注”和“仅识别”。</li>
+        <li>鼠标悬浮或键盘聚焦高亮词，弹出悬浮卡片，展示难懂点说明、示例、易错提示、关联章节与推荐视频。</li>
+        <li>卡片支持固定（点击钉住）、快速编辑和“标记为已理解”，不打断阅读位置。</li>
+        <li>用户可选中任意文本手动创建知识点与标注，也可把已有标注关联到新知识点。</li>
+      </ul>
+      <h3>跨文档关联</h3>
+      <p>知识点以归一化名称加别名表作为唯一标识，同一知识点在不同文档中的出现位置记录在出现表中。在文档 A 中补充的难懂点标注，打开文档 B 的同一知识点时立即可见；标注可设置作用范围（全局、指定文档、仅当前章节）。</p>
+      <h3>交互规则</h3>
+      <p>悬浮卡片在 100 毫秒内出现，移出后延迟 200 毫秒关闭，避免误触闪烁；卡片内可滚动，不遮挡当前段落。触屏与键盘用户通过点击或 Enter 打开卡片，Esc 关闭。标注内容本地保存，支持导出为 Markdown。</p>
+    </section>
+
+    <section id="nfr">
+      <h2>非功能需求</h2>
+      <div class="cols two block">
+        <div class="col">
+          <h3>本地优先与隐私</h3>
+          <p>文档、章节、笔记与索引全部保存在本机；只有用户主动触发视频搜索或 LLM 抽取时才发起网络请求，并在设置中明确提示。</p>
+        </div>
+        <div class="col">
+          <h3>性能与离线</h3>
+          <p>导入与索引在后台执行，不阻塞界面；悬浮卡片在 100 毫秒内渲染；已缓存的视频结果和全部本地功能在断网时可用。</p>
+        </div>
+        <div class="col">
+          <h3>跨平台与安装</h3>
+          <p>首版支持 Windows 10/11，架构上兼容 macOS 与 Linux；安装包目标小于 30 MB，提供绿色版。</p>
+        </div>
+        <div class="col">
+          <h3>安全与可访问性</h3>
+          <p>API Key 与平台 Cookie 存入系统钥匙串；界面支持键盘操作、高对比度与 125% 以上缩放。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tech">
+      <h2>技术方案</h2>
+      <p class="intro">后端与核心逻辑全部使用 Rust。界面层在 Tauri 2 与纯 Rust 方案之间取舍：Tauri 的 WebView 更适合中文长文档排版和复杂树形交互，egui 则胜在单二进制与纯 Rust 技术栈。</p>
+      <div class="table block compare">
+        <table>
+          <thead>
+            <tr><th></th><th class="pick">Tauri 2 <span class="badge" data-color="accent">推荐</span></th><th>egui / eframe</th><th>iced</th><th>Slint</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="lead">界面写法</td><td class="pick">HTML/CSS/TS + Rust 命令</td><td>纯 Rust 即时模式</td><td>纯 Rust Elm 架构</td><td>.slint 标记 + Rust</td></tr>
+            <tr><td class="lead">许可</td><td class="pick">MIT / Apache-2.0</td><td>MIT / Apache-2.0</td><td>MIT</td><td>GPLv3 或商业授权</td></tr>
+            <tr><td class="lead">中文排版与富文本</td><td class="pick">强，复用 Web 生态</td><td>一般，需自绘</td><td>一般</td><td>较好</td></tr>
+            <tr><td class="lead">包体与内存</td><td class="pick">小，依赖系统 WebView</td><td>很小</td><td>小</td><td>小</td></tr>
+            <tr><td class="lead">主要风险</td><td class="pick">需维护前端代码与三端 WebView 差异</td><td>复杂布局与长列表成本高</td><td>生态较新，组件偏少</td><td>许可条款需评估</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">版本与许可信息来自 2026 年 11 月的公开对比资料<sup><a href="#fn1" id="fnref1">1</a></sup>，立项前需复核。</p>
+
+      <p><strong>推荐栈：</strong>Tauri 2 + Rust 核心 + React/TypeScript 前端；存储用 SQLite（rusqlite），全文检索用 Tantivy 或 SQLite FTS5；异步与网络用 tokio + reqwest；文档解析用 lopdf/pdf-extract、docx-rs、pulldown-cmark、epub；密钥用 keyring；打包用 Tauri bundler。</p>
+
+      <figure class="diagram block">
+        <svg viewBox="0 0 896 150" role="img" aria-label="系统架构：前端、Rust 核心、本地存储与外部服务">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path class="arrow" d="M0,1 L9,5 L0,9 Z"/>
+            </marker>
+          </defs>
+          <rect class="node" x="8" y="16" width="180" height="58" rx="6"/>
+          <text class="t" x="98" y="42" text-anchor="middle">前端界面</text>
+          <text class="s" x="98" y="59" text-anchor="middle">React + TypeScript</text>
+          <path class="edge" d="M188,45 L228,45" marker-end="url(#arr2)"/>
+          <rect class="node hot" x="232" y="16" width="220" height="58" rx="6"/>
+          <text class="t" x="342" y="42" text-anchor="middle">Rust 核心</text>
+          <text class="s" x="342" y="59" text-anchor="middle">导入 · 切章 · 检索 · 匹配</text>
+          <path class="edge" d="M452,45 L492,45" marker-end="url(#arr2)"/>
+          <rect class="node" x="496" y="16" width="180" height="58" rx="6"/>
+          <text class="t" x="586" y="42" text-anchor="middle">本地存储</text>
+          <text class="s" x="586" y="59" text-anchor="middle">SQLite + Tantivy</text>
+          <path class="edge" d="M342,74 L342,110" marker-end="url(#arr2)"/>
+          <rect class="node" x="232" y="114" width="220" height="30" rx="6"/>
+          <text class="t" x="342" y="134" text-anchor="middle">外部服务：B 站 · YouTube · LLM</text>
+          <path class="edge" d="M586,74 L586,110" marker-end="url(#arr2)"/>
+          <rect class="node" x="496" y="114" width="180" height="30" rx="6"/>
+          <text class="t" x="586" y="134" text-anchor="middle">原始文档文件夹</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section id="data">
+      <h2>数据模型</h2>
+      <p class="intro">核心表共八张，章节使用邻接表加路径字段，便于树形查询与全文索引关联；知识点出现表与标注表支撑跨文档悬浮卡片。</p>
+      <pre><code>CREATE TABLE documents (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  source_path TEXT NOT NULL,
+  format TEXT NOT NULL,
+  imported_at TEXT NOT NULL
+);
+
+CREATE TABLE chapters (
+  id INTEGER PRIMARY KEY,
+  document_id INTEGER NOT NULL REFERENCES documents(id),
+  parent_id INTEGER REFERENCES chapters(id),
+  title TEXT NOT NULL,
+  level INTEGER NOT NULL,
+  order_index INTEGER NOT NULL,
+  locator TEXT,
+  status TEXT DEFAULT 'todo'
+);
+
+CREATE TABLE knowledge_points (
+  id INTEGER PRIMARY KEY,
+  chapter_id INTEGER NOT NULL REFERENCES chapters(id),
+  term TEXT NOT NULL,
+  source TEXT NOT NULL
+);
+
+CREATE TABLE videos (
+  id INTEGER PRIMARY KEY,
+  platform TEXT NOT NULL,
+  platform_video_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  author TEXT,
+  duration_sec INTEGER,
+  url TEXT NOT NULL,
+  metadata_json TEXT,
+  UNIQUE(platform, platform_video_id)
+);
+
+CREATE TABLE chapter_videos (
+  chapter_id INTEGER NOT NULL REFERENCES chapters(id),
+  video_id INTEGER NOT NULL REFERENCES videos(id),
+  match_score REAL NOT NULL,
+  state TEXT DEFAULT 'candidate',
+  PRIMARY KEY (chapter_id, video_id)
+);
+
+CREATE TABLE notes (
+  id INTEGER PRIMARY KEY,
+  video_id INTEGER REFERENCES videos(id),
+  chapter_id INTEGER REFERENCES chapters(id),
+  timestamp_sec INTEGER,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE knowledge_point_occurrences (
+  id INTEGER PRIMARY KEY,
+  knowledge_point_id INTEGER NOT NULL REFERENCES knowledge_points(id),
+  chapter_id INTEGER NOT NULL REFERENCES chapters(id),
+  locator TEXT NOT NULL,
+  surface_text TEXT NOT NULL,
+  UNIQUE(knowledge_point_id, chapter_id, locator)
+);
+
+CREATE TABLE annotations (
+  id INTEGER PRIMARY KEY,
+  knowledge_point_id INTEGER NOT NULL REFERENCES knowledge_points(id),
+  kind TEXT NOT NULL,
+  body TEXT NOT NULL,
+  scope TEXT DEFAULT 'global',
+  document_id INTEGER REFERENCES documents(id),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);</code></pre>
+    </section>
+
+    <section id="milestones">
+      <h2>里程碑</h2>
+      <ol class="timeline block">
+        <li data-state="done"><span class="when">第 1–2 周</span><span class="what">M0 技术原型</span><span class="detail">验证 Tauri 2 打包、PDF/DOCX 解析与章节树渲染。</span></li>
+        <li data-state="current"><span class="when">第 3–5 周</span><span class="what">M1 文档管理 MVP</span><span class="detail">导入、切章、章节管理、全文检索、知识点标注与悬浮卡片可用。</span></li>
+        <li><span class="when">第 6–7 周</span><span class="what">M2 视频匹配</span><span class="detail">接入 B 站与 YouTube Provider，完成打分、绑定与缓存。</span></li>
+        <li><span class="when">第 8 周</span><span class="what">M3 打磨与发布</span><span class="detail">笔记、导出、安装包、性能与异常处理，发布 v0.1。</span></li>
+      </ol>
+    </section>
+
+    <section id="acceptance">
+      <h2>验收标准</h2>
+      <ul>
+        <li>导入一个含 50 篇文档、三级目录的文件夹，60 秒内完成解析并生成可浏览的章节树。</li>
+        <li>对 100 个抽检章节，章节标题与层级正确率不低于 90%，错误章节可手动修正并持久化。</li>
+        <li>在 1 万章节规模下，关键词检索 P95 响应低于 200 毫秒，结果可定位到原文位置。</li>
+        <li>为 20 个章节触发视频搜索，Top 3 中至少 16 个被用户标记为相关。</li>
+        <li>在文档 A 中为某知识点添加难懂点标注后，打开文档 B 的同一知识点，悬浮卡片在 100 毫秒内展示该标注。</li>
+        <li>悬浮卡片支持鼠标悬浮、键盘聚焦与触屏点击三种打开方式，Esc 可关闭且不改变阅读位置。</li>
+        <li>断网状态下可正常浏览、检索、编辑章节与已缓存视频；恢复网络后可继续搜索。</li>
+        <li>API Key 与 Cookie 不出现在日志、导出文件和明文配置中。</li>
+      </ul>
+    </section>
+
+    <section id="risks">
+      <h2>风险与合规</h2>
+      <aside class="note block" data-kind="warning">
+        <strong>平台接口风险</strong>
+        B 站搜索接口并非官方开放 API，存在 WBI 签名校验与 Cookie 不足时的 -412 拦截<sup><a href="#fn2" id="fnref2">2</a></sup>；YouTube Data API 需要申请 Key 并受每日配额限制。产品需把 Provider 做成可插拔模块，接口失效时降级为“手动粘贴链接”，并允许用户配置自己的 Cookie 或 Key。
+      </aside>
+      <div class="table block">
+        <table>
+          <thead>
+            <tr><th>风险</th><th>影响</th><th>应对</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="lead">平台接口变更或风控</td><td>视频搜索不可用</td><td>Provider 插件化、请求限流与缓存、手动绑定兜底</td></tr>
+            <tr><td class="lead">章节识别不准</td><td>章节树混乱</td><td>多级回退解析、解析预览、手动编辑与合并拆分</td></tr>
+            <tr><td class="lead">知识点误识别或错误高亮</td><td>干扰阅读、标注挂错对象</td><td>高亮可一键关闭、误识别可移除、标注支持改绑知识点</td></tr>
+            <tr><td class="lead">版权与内容合规</td><td>法律风险</td><td>只保存元数据与链接，不下载视频、不转存内容</td></tr>
+            <tr><td class="lead">LLM 成本与隐私</td><td>费用与数据外泄</td><td>默认关闭，明确提示，支持本地模型或用户自带 Key</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="open">
+      <h2>开放问题</h2>
+      <ul>
+        <li>首版是否只做 Windows，还是同时交付 macOS？</li>
+        <li>知识点抽取是否默认接入 LLM，若接入优先哪家服务或本地模型？</li>
+        <li>视频平台除 B 站、YouTube 外，是否需要支持慕课网、Coursera 等课程站点？</li>
+        <li>是否需要多用户或团队共享章节与视频清单？</li>
+        <li>文档格式优先级：PDF 与 DOCX 之外，EPUB 是否进入 MVP？</li>
+      </ul>
+    </section>
+
+    <section class="footnotes">
+      <ol>
+        <li id="fn1">Rust GUI 框架版本与许可对比，公开资料，2026 年 11 月。<a href="#fnref1">↩</a></li>
+        <li id="fn2">bilibili-API-collect 搜索接口文档，说明 WBI 校验与 -412 风控。<a href="#fnref2">↩</a></li>
+      </ol>
+    </section>
+
+    <footer>产品需求文档 v0.2，2026 年 12 月 24 日整理。技术版本与平台接口信息需在立项前复核。</footer>
+  </main>
+</body>
+</html>
