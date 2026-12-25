@@ -110,7 +110,15 @@ export default function App() {
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [collapsedDocs, setCollapsedDocs] = useState<Set<number>>(new Set());
   const [selectedDocs, setSelectedDocs] = useState<Set<number>>(new Set());
+  const [docFilterOpen, setDocFilterOpen] = useState(false);
+  const [docFilter, setDocFilter] = useState('');
   const docOrder = useMemo(() => trees.map((t) => t.document.id), [trees]);
+  const filteredTrees = useMemo(() => {
+    const q = docFilter.trim().toLowerCase();
+    if (!q) return trees;
+    return trees.filter((t) => t.document.title.toLowerCase().includes(q));
+  }, [trees, docFilter]);
+  const allDocsCollapsed = docOrder.length > 0 && docOrder.every((id) => collapsedDocs.has(id));
   const [docMenu, setDocMenu] = useState<{ x: number; y: number; docId: number } | null>(null);
   const docAnchorRef = useRef<number | null>(null);
   const [card, setCard] = useState<CardState | null>(null);
@@ -702,17 +710,6 @@ export default function App() {
     });
   }
 
-  function toggleDocCheck(docId: number) {
-    setDocMenu(null);
-    setSelectedDocs((prev) => {
-      const next = new Set(prev);
-      if (next.has(docId)) next.delete(docId);
-      else next.add(docId);
-      return next;
-    });
-    docAnchorRef.current = docId;
-  }
-
   const toolsNode = (
           <div
             className="mini-tools"
@@ -857,15 +854,61 @@ export default function App() {
               <img src={logoUrl} alt="牛角" draggable={false} />
             </div>
             <span className="sidebar-title" data-tauri-drag-region>文档库</span>
-            <span className="sidebar-count" data-tauri-drag-region>{docCount} 篇 · {chapterCount} 章</span>
-            <button
-              className="icon-btn sidebar-collapse"
-              onClick={() => setSidebarVisible(false)}
-              title="收起文档库 (Ctrl+B)"
-            >
-              <PanelIcon side="left" />
-            </button>
+            <div className="sidebar-tools">
+              <button
+                className="icon-btn"
+                onClick={() => setCollapsedDocs(allDocsCollapsed ? new Set() : new Set(docOrder))}
+                title={allDocsCollapsed ? '展开全部文档' : '折叠全部文档'}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6.2 L8 2.6 L12 6.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M4 9.8 L8 13.4 L12 9.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button
+                className={`icon-btn ${docFilterOpen ? 'active' : ''}`}
+                onClick={() => {
+                  setDocFilterOpen((v) => {
+                    if (v) setDocFilter('');
+                    return !v;
+                  });
+                }}
+                title="按书名查找文档"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.1" stroke="currentColor" strokeWidth="1.3" />
+                  <path d="M10.1 10.1 L13.8 13.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                </svg>
+              </button>
+              <button
+                className="icon-btn sidebar-collapse"
+                onClick={() => setSidebarVisible(false)}
+                title="收起文档库 (Ctrl+B)"
+              >
+                <PanelIcon side="left" />
+              </button>
+            </div>
           </div>
+          {docFilterOpen && (
+            <div className="doc-filter">
+              <input
+                autoFocus
+                className="input input-sm"
+                placeholder="按书名查找文档…"
+                value={docFilter}
+                onChange={(e) => setDocFilter(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setDocFilter('');
+                    setDocFilterOpen(false);
+                  }
+                }}
+              />
+              {docFilter.trim() && (
+                <span className="doc-filter-count">{filteredTrees.length} 篇</span>
+              )}
+            </div>
+          )}
           {selectedDocs.size > 1 && (
             <div className="tree-selbar">
               <span className="tree-selbar-text">已选 {selectedDocs.size} 个文档</span>
@@ -891,12 +934,17 @@ export default function App() {
                 <p>文档库还是空的。</p>
                 <p className="muted">点击右上角「导入文件夹」或「导入文档」开始，支持 MD / TXT / PDF / DOCX / EPUB / MOBI / AZW3 / FB2。</p>
               </div>
+            ) : filteredTrees.length === 0 ? (
+              <div className="sidebar-empty">
+                <p>没有匹配「{docFilter.trim()}」的文档。</p>
+                <p className="muted">试试更短的书名关键词，或清空查找框。</p>
+              </div>
             ) : (
               <ChapterTree
-                trees={trees}
+                trees={filteredTrees}
                 selectedId={selectedId}
                 expanded={expanded}
-                collapsedDocs={collapsedDocs}
+                collapsedDocs={docFilter.trim() ? new Set() : collapsedDocs}
                 selectedDocs={selectedDocs}
                 onToggleNode={(id) =>
                   setExpanded((prev) => {
@@ -907,7 +955,6 @@ export default function App() {
                   })
                 }
                 onDocClick={handleDocClick}
-                onToggleDocCheck={toggleDocCheck}
                 onSelect={(id) => selectChapter(id)}
                 onDeleteDoc={openDeleteDocModal}
                 onContextMenuDoc={(docId, x, y) => setDocMenu({ x, y, docId })}

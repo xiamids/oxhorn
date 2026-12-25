@@ -9,7 +9,6 @@ interface Props {
   selectedDocs: Set<number>;
   onToggleNode: (id: number) => void;
   onDocClick: (docId: number, e: ReactMouseEvent) => void;
-  onToggleDocCheck: (docId: number) => void;
   onSelect: (id: number) => void;
   onDeleteDoc: (docId: number, title: string) => void;
   onContextMenuDoc: (docId: number, x: number, y: number) => void;
@@ -80,7 +79,6 @@ export default function ChapterTree({
   selectedDocs,
   onToggleNode,
   onDocClick,
-  onToggleDocCheck,
   onSelect,
   onDeleteDoc,
   onContextMenuDoc,
@@ -102,16 +100,6 @@ export default function ChapterTree({
                 onContextMenuDoc(docId, e.clientX, e.clientY);
               }}
             >
-              <button
-                className={`tree-doc-check ${checked ? 'on' : ''}`}
-                title={checked ? '取消选择' : '选择该文档（可配合 Ctrl / Shift 多选）'}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleDocCheck(docId);
-                }}
-              >
-                {checked ? '✓' : ''}
-              </button>
               <span className="tree-caret">{docCollapsed ? '▸' : '▾'}</span>
               <span className={`format-badge fmt-${tree.document.format}`}>{tree.document.format.toUpperCase()}</span>
               <span className="tree-doc-title" title={tree.document.source_path}>

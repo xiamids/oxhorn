@@ -2205,3 +2205,34 @@ body.resizing .splitter {
   background: var(--red-soft);
   color: var(--red);
 }
+
+/* ---------- 文档库头部工具（折叠全部 / 按书名查找） ---------- */
+.sidebar-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.icon-btn.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.doc-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 4px;
+  flex-shrink: 0;
+}
+.doc-filter .input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  font-size: 12.5px;
+}
+.doc-filter-count {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
