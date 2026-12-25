@@ -77,6 +77,12 @@ pub fn delete_document(state: State<'_, AppState>, id: i64) -> Result<(), String
 }
 
 #[tauri::command]
+pub fn delete_documents(state: State<'_, AppState>, ids: Vec<i64>) -> Result<usize, String> {
+    let conn = state.conn()?;
+    library::delete_documents(&conn, &ids)
+}
+
+#[tauri::command]
 pub fn list_kps(state: State<'_, AppState>, query: Option<String>) -> Result<Vec<KnowledgePoint>, String> {
     let conn = state.conn()?;
     knowledge::list_kps(&conn, query.as_deref())

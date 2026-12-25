@@ -1,3 +1,4 @@
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { ChapterNode, DocumentTree, STATUS_LABELS } from '../api';
 
 interface Props {
@@ -5,10 +6,13 @@ interface Props {
   selectedId: number | null;
   expanded: Set<number>;
   collapsedDocs: Set<number>;
+  selectedDocs: Set<number>;
   onToggleNode: (id: number) => void;
-  onToggleDoc: (id: number) => void;
+  onDocClick: (docId: number, e: ReactMouseEvent) => void;
+  onToggleDocCheck: (docId: number) => void;
   onSelect: (id: number) => void;
   onDeleteDoc: (docId: number, title: string) => void;
+  onContextMenuDoc: (docId: number, x: number, y: number) => void;
 }
 
 interface NodeProps {
@@ -73,28 +77,53 @@ export default function ChapterTree({
   selectedId,
   expanded,
   collapsedDocs,
+  selectedDocs,
   onToggleNode,
-  onToggleDoc,
+  onDocClick,
+  onToggleDocCheck,
   onSelect,
   onDeleteDoc,
+  onContextMenuDoc,
 }: Props) {
+  const multi = selectedDocs.size > 1;
   return (
     <div className="tree">
       {trees.map((tree) => {
-        const docCollapsed = collapsedDocs.has(tree.document.id);
+        const docId = tree.document.id;
+        const docCollapsed = collapsedDocs.has(docId);
+        const checked = selectedDocs.has(docId);
         return (
-          <div key={tree.document.id} className="tree-doc">
-            <div className="tree-doc-head" onClick={() => onToggleDoc(tree.document.id)}>
+          <div key={docId} className="tree-doc">
+            <div
+              className={`tree-doc-head ${checked ? 'doc-selected' : ''} ${multi ? 'multi' : ''}`}
+              onClick={(e) => onDocClick(docId, e)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                onContextMenuDoc(docId, e.clientX, e.clientY);
+              }}
+            >
+              <button
+                className={`tree-doc-check ${checked ? 'on' : ''}`}
+                title={checked ? '取消选择' : '选择该文档（可配合 Ctrl / Shift 多选）'}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleDocCheck(docId);
+                }}
+              >
+                {checked ? '✓' : ''}
+              </button>
               <span className="tree-caret">{docCollapsed ? '▸' : '▾'}</span>
               <span className={`format-badge fmt-${tree.document.format}`}>{tree.document.format.toUpperCase()}</span>
-              <span className="tree-doc-title" title={tree.document.source_path}>{tree.document.title}</span>
+              <span className="tree-doc-title" title={tree.document.source_path}>
+                {tree.document.title}
+              </span>
               <span className="tree-doc-count">{tree.document.chapter_count}</span>
               <button
                 className="tree-doc-del"
                 title="删除该文档"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDeleteDoc(tree.document.id, tree.document.title);
+                  onDeleteDoc(docId, tree.document.title);
                 }}
               >
                 ✕

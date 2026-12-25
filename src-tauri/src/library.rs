@@ -520,6 +520,22 @@ pub fn delete_document(conn: &Connection, id: i64) -> Result<(), String> {
     Ok(())
 }
 
+/// 批量移除文档（一个事务内完成），返回实际删除的数量
+pub fn delete_documents(conn: &Connection, ids: &[i64]) -> Result<usize, String> {
+    if ids.is_empty() {
+        return Ok(0);
+    }
+    let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
+    let mut removed = 0usize;
+    for id in ids {
+        removed += tx
+            .execute("DELETE FROM documents WHERE id = ?1", params![id])
+            .map_err(|e| e.to_string())?;
+    }
+    tx.commit().map_err(|e| e.to_string())?;
+    Ok(removed)
+}
+
 /// 测试与调试辅助：解析文件后直接导入库
 #[allow(dead_code)]
 pub fn import_for_test(conn: &Connection, path: &Path) -> ImportReport {

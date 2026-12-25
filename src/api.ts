@@ -162,6 +162,7 @@ export const api = {
   splitChapter: (id: number, paragraphIndex: number) => invoke<number>('split_chapter', { id, paragraphIndex }),
   deleteChapter: (id: number) => invoke<void>('delete_chapter', { id }),
   deleteDocument: (id: number) => invoke<void>('delete_document', { id }),
+  deleteDocuments: (ids: number[]) => invoke<number>('delete_documents', { ids }),
   listKps: (query?: string) => invoke<KnowledgePoint[]>('list_kps', { query: query ?? null }),
   listChapterKps: (chapterId: number, query?: string) =>
     invoke<KnowledgePoint[]>('list_chapter_kps', { chapterId, query: query ?? null }),

@@ -74,6 +74,7 @@ pub fn run() {
             commands::split_chapter,
             commands::delete_chapter,
             commands::delete_document,
+            commands::delete_documents,
             commands::list_kps,
             commands::list_chapter_kps,
             commands::create_kp_from_selection,

@@ -19,7 +19,7 @@ type ModalState =
   | { type: 'rename'; title: string }
   | { type: 'split' }
   | { type: 'deleteChapter'; title: string }
-  | { type: 'deleteDoc'; docId: number; title: string }
+  | { type: 'deleteDocs'; ids: number[]; titles: string[] }
   | null;
 
 interface ToastState {
@@ -109,6 +109,10 @@ export default function App() {
   const [chapter, setChapter] = useState<ChapterDetail | null>(null);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [collapsedDocs, setCollapsedDocs] = useState<Set<number>>(new Set());
+  const [selectedDocs, setSelectedDocs] = useState<Set<number>>(new Set());
+  const docOrder = useMemo(() => trees.map((t) => t.document.id), [trees]);
+  const [docMenu, setDocMenu] = useState<{ x: number; y: number; docId: number } | null>(null);
+  const docAnchorRef = useRef<number | null>(null);
   const [card, setCard] = useState<CardState | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -189,6 +193,58 @@ export default function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // 文档多选：Delete 删除所选、Ctrl+A 在侧栏内全选、Esc 清空
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing =
+        !!target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (e.key === 'Escape') {
+        setDocMenu(null);
+        if (!typing && selectedDocs.size > 0) setSelectedDocs(new Set());
+        return;
+      }
+      if (typing || modal) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+        const inSidebar = !!target && !!target.closest('.sidebar');
+        if (inSidebar || selectedDocs.size > 0) {
+          e.preventDefault();
+          setSelectedDocs(new Set(docOrder));
+        }
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedDocs.size > 0) {
+        e.preventDefault();
+        openDeleteDocsModal([...selectedDocs]);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [docOrder, selectedDocs, modal, trees]);
+
+  // 点击空白关闭右键菜单
+  useEffect(() => {
+    if (!docMenu) return;
+    const close = () => setDocMenu(null);
+    window.addEventListener('mousedown', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      window.removeEventListener('mousedown', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [docMenu]);
+
+  // 文档列表变化后，清掉已经不存在的选中项
+  useEffect(() => {
+    setSelectedDocs((prev) => {
+      if (prev.size === 0) return prev;
+      const alive = new Set(docOrder);
+      const next = new Set([...prev].filter((id) => alive.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [docOrder]);
 
   useEffect(() => {
     storeFlag('chapterly.sidebarVisible', sidebarVisible);
@@ -475,17 +531,21 @@ export default function App() {
     }
   }
 
-  async function submitDeleteDoc(docId: number) {
+  async function submitDeleteDocs(ids: number[]) {
+    if (ids.length === 0) return;
     setModalBusy(true);
     try {
-      await api.deleteDocument(docId);
+      const removed = await api.deleteDocuments(ids);
       setModal(null);
-      if (chapter && chapter.document_id === docId) {
+      setSelectedDocs(new Set());
+      docAnchorRef.current = null;
+      const currentGone = !!chapter && ids.includes(chapter.document_id);
+      if (currentGone) {
         setChapter(null);
         setSelectedId(null);
       }
       const list = await refreshTrees();
-      if (!chapter || chapter.document_id === docId) {
+      if (currentGone || !chapter) {
         for (const t of list) {
           const first = firstContentId(t.chapters);
           if (first != null) {
@@ -494,7 +554,7 @@ export default function App() {
           }
         }
       }
-      showToast('文档已从文档库移除', 'info');
+      showToast(removed > 1 ? `已移除 ${removed} 个文档` : '文档已从文档库移除', 'info');
     } catch (e) {
       showToast(String(e), 'error');
     } finally {
@@ -595,9 +655,62 @@ export default function App() {
     });
   }
 
-  function openDeleteDocModal(docId: number, title: string) {
+  function openDeleteDocsModal(ids: number[]) {
+    const titles = trees.filter((t) => ids.includes(t.document.id)).map((t) => t.document.title);
     setModalError(null);
-    setModal({ type: 'deleteDoc', docId, title });
+    setModal({ type: 'deleteDocs', ids, titles });
+  }
+
+  function openDeleteDocModal(docId: number, title: string) {
+    const known = trees.some((t) => t.document.id === docId);
+    if (!known) {
+      setModalError(null);
+      setModal({ type: 'deleteDocs', ids: [docId], titles: [title] });
+      return;
+    }
+    openDeleteDocsModal([docId]);
+  }
+
+  function handleDocClick(docId: number, e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) {
+    setDocMenu(null);
+    if (e.shiftKey && docAnchorRef.current != null) {
+      const a = docOrder.indexOf(docAnchorRef.current);
+      const b = docOrder.indexOf(docId);
+      if (a >= 0 && b >= 0) {
+        const [lo, hi] = a < b ? [a, b] : [b, a];
+        setSelectedDocs(new Set(docOrder.slice(lo, hi + 1)));
+        return;
+      }
+    }
+    if (e.ctrlKey || e.metaKey) {
+      setSelectedDocs((prev) => {
+        const next = new Set(prev);
+        if (next.has(docId)) next.delete(docId);
+        else next.add(docId);
+        return next;
+      });
+      docAnchorRef.current = docId;
+      return;
+    }
+    setSelectedDocs(new Set([docId]));
+    docAnchorRef.current = docId;
+    setCollapsedDocs((prev) => {
+      const next = new Set(prev);
+      if (next.has(docId)) next.delete(docId);
+      else next.add(docId);
+      return next;
+    });
+  }
+
+  function toggleDocCheck(docId: number) {
+    setDocMenu(null);
+    setSelectedDocs((prev) => {
+      const next = new Set(prev);
+      if (next.has(docId)) next.delete(docId);
+      else next.add(docId);
+      return next;
+    });
+    docAnchorRef.current = docId;
   }
 
   const toolsNode = (
@@ -753,6 +866,23 @@ export default function App() {
               <PanelIcon side="left" />
             </button>
           </div>
+          {selectedDocs.size > 1 && (
+            <div className="tree-selbar">
+              <span className="tree-selbar-text">已选 {selectedDocs.size} 个文档</span>
+              <button className="btn btn-xs btn-danger" onClick={() => openDeleteDocsModal([...selectedDocs])}>
+                删除
+              </button>
+              <button
+                className="link-btn"
+                onClick={() => {
+                  setSelectedDocs(new Set());
+                  docAnchorRef.current = null;
+                }}
+              >
+                取消
+              </button>
+            </div>
+          )}
           <div className="sidebar-body">
             {booting ? (
               <div className="empty-hint">正在加载…</div>
@@ -767,6 +897,7 @@ export default function App() {
                 selectedId={selectedId}
                 expanded={expanded}
                 collapsedDocs={collapsedDocs}
+                selectedDocs={selectedDocs}
                 onToggleNode={(id) =>
                   setExpanded((prev) => {
                     const next = new Set(prev);
@@ -775,16 +906,11 @@ export default function App() {
                     return next;
                   })
                 }
-                onToggleDoc={(id) =>
-                  setCollapsedDocs((prev) => {
-                    const next = new Set(prev);
-                    if (next.has(id)) next.delete(id);
-                    else next.add(id);
-                    return next;
-                  })
-                }
+                onDocClick={handleDocClick}
+                onToggleDocCheck={toggleDocCheck}
                 onSelect={(id) => selectChapter(id)}
                 onDeleteDoc={openDeleteDocModal}
+                onContextMenuDoc={(docId, x, y) => setDocMenu({ x, y, docId })}
               />
             )}
           </div>
@@ -931,6 +1057,58 @@ export default function App() {
         />
       )}
 
+      {docMenu && (
+        <div
+          className="ctx-menu"
+          style={{ left: Math.min(docMenu.x, window.innerWidth - 200), top: Math.min(docMenu.y, window.innerHeight - 120) }}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          {selectedDocs.has(docMenu.docId) && selectedDocs.size > 1 ? (
+            <button
+              className="ctx-item danger"
+              onClick={() => {
+                const ids = [...selectedDocs];
+                setDocMenu(null);
+                openDeleteDocsModal(ids);
+              }}
+            >
+              删除所选的 {selectedDocs.size} 个文档
+            </button>
+          ) : (
+            <button
+              className="ctx-item danger"
+              onClick={() => {
+                const id = docMenu.docId;
+                setDocMenu(null);
+                openDeleteDocModal(id, '');
+              }}
+            >
+              删除文档
+            </button>
+          )}
+          <button
+            className="ctx-item"
+            onClick={() => {
+              setDocMenu(null);
+              setSelectedDocs(new Set(docOrder));
+            }}
+          >
+            全选文档
+          </button>
+          {selectedDocs.size > 0 && (
+            <button
+              className="ctx-item"
+              onClick={() => {
+                setDocMenu(null);
+                setSelectedDocs(new Set());
+              }}
+            >
+              取消选择
+            </button>
+          )}
+        </div>
+      )}
+
       {toast && (
         <div key={toast.id} className={`toast toast-${toast.kind}`}>
           {toast.msg}
@@ -1003,16 +1181,32 @@ export default function App() {
               </>
             )}
 
-            {modal.type === 'deleteDoc' && (
+            {modal.type === 'deleteDocs' && (
               <>
-                <div className="modal-title">移除文档</div>
-                <p className="modal-desc">
-                  确定把「{modal.title}」从文档库移除吗？它的章节、出现记录会被删除；知识点与已写的标注会保留。
-                </p>
+                <div className="modal-title">
+                  {modal.ids.length > 1 ? `移除 ${modal.ids.length} 个文档` : '移除文档'}
+                </div>
+                {modal.ids.length > 1 ? (
+                  <>
+                    <p className="modal-desc">
+                      确定把以下 {modal.ids.length} 个文档从文档库移除吗？它们的章节、出现记录会被删除；知识点与已写的标注会保留。
+                    </p>
+                    <ul className="modal-doc-list">
+                      {modal.titles.slice(0, 8).map((t, i) => (
+                        <li key={i} title={t}>{t}</li>
+                      ))}
+                      {modal.titles.length > 8 && <li className="muted">… 以及另外 {modal.titles.length - 8} 个文档</li>}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="modal-desc">
+                    确定把「{modal.titles[0] ?? ''}」从文档库移除吗？它的章节、出现记录会被删除；知识点与已写的标注会保留。
+                  </p>
+                )}
                 <div className="modal-actions">
                   <button className="btn btn-ghost" disabled={modalBusy} onClick={() => setModal(null)}>取消</button>
-                  <button className="btn btn-danger" disabled={modalBusy} onClick={() => submitDeleteDoc(modal.docId)}>
-                    确认移除
+                  <button className="btn btn-danger" disabled={modalBusy} onClick={() => submitDeleteDocs(modal.ids)}>
+                    {modal.ids.length > 1 ? `确认移除 ${modal.ids.length} 个` : '确认移除'}
                   </button>
                 </div>
               </>

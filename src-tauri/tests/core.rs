@@ -503,3 +503,22 @@ fn test_chapter_kp_listing_is_scoped_to_chapter() {
     assert!(filtered.iter().any(|k| k.normalized == "所有权"));
     assert!(knowledge::list_chapter_kps(&conn, ch_own, Some("绝不存在xyz")).unwrap().is_empty());
 }
+
+
+#[test]
+fn test_batch_delete_documents() {
+    let dir = setup_sample_dir();
+    let conn = db::open_in_memory().unwrap();
+    library::import_paths(&conn, &[dir.path().to_string_lossy().to_string()]);
+    let trees = library::get_trees(&conn).unwrap();
+    assert_eq!(trees.len(), 3);
+    let ids: Vec<i64> = trees.iter().take(2).map(|t| t.document.id).collect();
+    let removed = library::delete_documents(&conn, &ids).unwrap();
+    assert_eq!(removed, 2);
+    let left = library::get_trees(&conn).unwrap();
+    assert_eq!(left.len(), 1);
+    assert!(left.iter().all(|t| !ids.contains(&t.document.id)));
+    // 不存在的 id 不报错，空列表直接返回 0
+    assert_eq!(library::delete_documents(&conn, &[999999]).unwrap(), 0);
+    assert_eq!(library::delete_documents(&conn, &[]).unwrap(), 0);
+}
